@@ -12,4 +12,5 @@ First public version.
 - `twinrally brief`: the handover for a new session
 - Watches that turn a red check into one item, and questions between roles
 - Ten built-in rules, custom rules as programs, and a count of which ones fire
+- A benchmark on 69 real SymPy issues, with all results
 - Reminders and notifications with a cooldown: tmux, webhook, file, command

@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 442" role="img" aria-label="Recording of a run: the inspector rejects a change with a reason, the builder fixes it, it is merged">
+<style>@keyframes l0{0%{opacity:0}2.22%{opacity:1}100%{opacity:1}}.l0{animation:l0 18.0s step-end infinite}@keyframes l1{0%{opacity:0}5.56%{opacity:1}100%{opacity:1}}.l1{animation:l1 18.0s step-end infinite}@keyframes l2{0%{opacity:0}11.11%{opacity:1}100%{opacity:1}}.l2{animation:l2 18.0s step-end infinite}@keyframes l3{0%{opacity:0}15.56%{opacity:1}100%{opacity:1}}.l3{animation:l3 18.0s step-end infinite}@keyframes l4{0%{opacity:0}16.67%{opacity:1}100%{opacity:1}}.l4{animation:l4 18.0s step-end infinite}@keyframes l5{0%{opacity:0}24.44%{opacity:1}100%{opacity:1}}.l5{animation:l5 18.0s step-end infinite}@keyframes l6{0%{opacity:0}31.11%{opacity:1}100%{opacity:1}}.l6{animation:l6 18.0s step-end infinite}@keyframes l7{0%{opacity:0}31.11%{opacity:1}100%{opacity:1}}.l7{animation:l7 18.0s step-end infinite}@keyframes l8{0%{opacity:0}31.11%{opacity:1}100%{opacity:1}}.l8{animation:l8 18.0s step-end infinite}@keyframes l9{0%{opacity:0}47.78%{opacity:1}100%{opacity:1}}.l9{animation:l9 18.0s step-end infinite}@keyframes l10{0%{opacity:0}52.22%{opacity:1}100%{opacity:1}}.l10{animation:l10 18.0s step-end infinite}@keyframes l11{0%{opacity:0}61.11%{opacity:1}100%{opacity:1}}.l11{animation:l11 18.0s step-end infinite}@keyframes l12{0%{opacity:0}61.11%{opacity:1}100%{opacity:1}}.l12{animation:l12 18.0s step-end infinite}@keyframes l13{0%{opacity:0}66.67%{opacity:1}100%{opacity:1}}.l13{animation:l13 18.0s step-end infinite}@media (prefers-reduced-motion:reduce){text{animation:none!important}}</style>
+<rect width="1000" height="442" rx="14" fill="#10231c"/>
+<g fill="#3f5c50"><circle cx="30" cy="28" r="6"/><circle cx="50" cy="28" r="6"/><circle cx="70" cy="28" r="6"/></g>
+<g font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="15.5">
+<text class="l0" x="28" y="78" fill="#f4f7f2" font-weight="600" xml:space="preserve"><tspan fill="#d7f05a">$ </tspan>twinrally create &quot;Export opens safely in Excel&quot; --owner builder --check unit</text>
+<text class="l1" x="28" y="103" fill="#7f9a8d" xml:space="preserve">created tr-u5f5v</text>
+<text class="l2" x="28" y="128" fill="#f4f7f2" font-weight="600" xml:space="preserve"><tspan fill="#d7f05a">$ </tspan>twinrally run --once</text>
+<text class="l3" x="28" y="153" fill="#c9d8cf" xml:space="preserve">start  tr-1erzn  builder (haiku)  Durations like 1h30m</text>
+<text class="l4" x="28" y="178" fill="#c9d8cf" xml:space="preserve">start  tr-u5f5v  builder (haiku)  Export opens safely in Excel</text>
+<text class="l5" x="28" y="203" fill="#d7f05a" font-weight="600" xml:space="preserve">landed tr-1erzn  merged; check unit passed in 0.1 s on the merged result</text>
+<text class="l6" x="28" y="228" fill="#ff9b85" font-weight="600" xml:space="preserve">failed tr-u5f5v  inspector (sonnet) rejected it: shop/export.py:10 only treats int/float as numbers,</text>
+<text class="l7" x="28" y="253" fill="#ff9b85" font-weight="600" xml:space="preserve">                 so other numeric types such as Decimal (the usual type for shop prices) are exported</text>
+<text class="l8" x="28" y="278" fill="#ff9b85" font-weight="600" xml:space="preserve">                 as text and get the apostrophe</text>
+<text class="l9" x="28" y="303" fill="#f4f7f2" font-weight="600" xml:space="preserve"><tspan fill="#d7f05a">$ </tspan>twinrally run --once</text>
+<text class="l10" x="28" y="328" fill="#c9d8cf" xml:space="preserve">start  tr-u5f5v  builder (haiku)  Export opens safely in Excel</text>
+<text class="l11" x="28" y="353" fill="#c9d8cf" xml:space="preserve">ready  tr-u5f5v  Any numbers.Number (int, float, Decimal, Fraction) is written as a plain number.</text>
+<text class="l12" x="28" y="378" fill="#c9d8cf" xml:space="preserve">                 Added tests/test_export.py. Approved by inspector (sonnet)</text>
+<text class="l13" x="28" y="403" fill="#d7f05a" font-weight="600" xml:space="preserve">landed tr-u5f5v  merged; check unit passed in 0.3 s on the merged result</text>
+</g>
+</svg>
