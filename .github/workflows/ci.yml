@@ -65,10 +65,16 @@ jobs:
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.12"
-      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
-        with:
-          node-version: "24"
-      - run: npm install --global --allow-scripts=@beads/bd "@beads/bd@${{ matrix.beads }}"
+      - name: Install Beads
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ matrix.beads != 'latest' && format('v{0}', matrix.beads) || '' }}
+        run: |
+          mkdir "$RUNNER_TEMP/beads" && cd "$RUNNER_TEMP/beads"
+          gh release download $TAG --repo gastownhall/beads --pattern "*_linux_amd64.tar.gz" --pattern checksums.txt
+          sha256sum --check --ignore-missing checksums.txt
+          tar -xzf ./*_linux_amd64.tar.gz
+          echo "$PWD" >> "$GITHUB_PATH"
       - run: python -m pip install --quiet . pytest
       - run: bd version
       - run: python -m pytest -q tests/test_beads_store.py
