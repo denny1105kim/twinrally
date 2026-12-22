@@ -1,0 +1,53 @@
+[build-system]
+requires = ["hatchling>=1.25"]
+build-backend = "hatchling.build"
+
+[project]
+name = "twinrally"
+version = "0.1.0"
+description = "A rally between two coding agents: one builds, one inspects, back and forth until it is proven."
+readme = "README.md"
+requires-python = ">=3.11"
+license = "MIT"
+license-files = ["LICENSE", "THIRD_PARTY_NOTICES.md"]
+authors = [{ name = "Twinrally contributors" }]
+keywords = ["ai-agents", "claude-code", "codex", "gemini-cli", "beads", "multi-agent", "orchestration", "code-review", "merge-queue"]
+classifiers = [
+  "Development Status :: 3 - Alpha",
+  "Environment :: Console",
+  "Intended Audience :: Developers",
+  "Operating System :: MacOS",
+  "Operating System :: POSIX :: Linux",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+  "Topic :: Software Development :: Build Tools",
+]
+dependencies = []
+
+[project.scripts]
+twinrally = "twinrally.cli:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/twinrally"]
+
+[tool.hatch.build.targets.sdist]
+include = ["src", "tests", "docs", "examples", "README.md", "README.ko.md", "LICENSE", "THIRD_PARTY_NOTICES.md", "CHANGELOG.md"]
+
+[tool.ruff]
+line-length = 130
+src = ["src", "tests"]
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "S", "RUF"]
+ignore = [
+  "S603", # subprocess calls are argument lists, never shell strings
+  "S607", # tools are found on PATH on purpose
+  "RUF012",
+]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["S101", "S105", "S106", "S108"]
+"src/twinrally/runner.py" = ["E501"] # prompts are text, not code
