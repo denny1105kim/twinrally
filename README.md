@@ -4,6 +4,7 @@
 
 <p align="center">
   <a href="https://github.com/denny1105kim/twinrally/actions/workflows/ci.yml"><img src="https://github.com/denny1105kim/twinrally/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
+  <a href="https://pypi.org/project/twinrally/"><img src="https://img.shields.io/pypi/v/twinrally?color=3776ab" alt="PyPI"></a>
   <img src="https://img.shields.io/badge/python-3.11%2B-3776ab" alt="Python 3.11+">
   <a href="https://github.com/denny1105kim/twinrally/blob/main/LICENSE"><img src="https://img.shields.io/badge/license-MIT-2ea44f" alt="MIT license"></a>
 </p>
@@ -25,7 +26,7 @@ You need Python 3.11+, git, and one agent that is installed and logged in. Linux
 **1. Install**
 
 ```bash
-pip install git+https://github.com/denny1105kim/twinrally
+pip install twinrally
 ```
 
 **2. Set up your repository**

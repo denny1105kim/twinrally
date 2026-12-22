@@ -39,7 +39,7 @@ twinrally = "twinrally.cli:main"
 packages = ["src/twinrally"]
 
 [tool.hatch.build.targets.sdist]
-include = ["src", "tests", "docs", "examples", "README.md", "README.ko.md", "LICENSE", "THIRD_PARTY_NOTICES.md", "CHANGELOG.md"]
+include = ["/src", "/tests", "/docs", "/examples", "/README.md", "/README.ko.md", "/LICENSE", "/THIRD_PARTY_NOTICES.md", "/CHANGELOG.md"]
 
 [tool.ruff]
 line-length = 130
