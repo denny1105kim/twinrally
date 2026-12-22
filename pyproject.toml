@@ -50,4 +50,5 @@ ignore = [
 
 [tool.ruff.lint.per-file-ignores]
 "tests/*" = ["S101", "S105", "S106", "S108"]
+"bench/*" = ["S108", "S310", "S311"] # paths inside a sandbox, a fixed https address, a seeded shuffle
 "src/twinrally/runner.py" = ["E501"] # prompts are text, not code
