@@ -1,0 +1,24 @@
+name: I ran it with another agent
+description: Tell us which agent works, and how
+labels: [agent]
+body:
+  - type: input
+    id: agent
+    attributes:
+      label: Agent and version
+    validations:
+      required: true
+  - type: textarea
+    id: settings
+    attributes:
+      label: Your [providers] section
+      render: toml
+    validations:
+      required: true
+  - type: dropdown
+    id: result
+    attributes:
+      label: How far did one item get?
+      options: [closed with proof, the check failed, the agent did not write its result file, it did not start]
+    validations:
+      required: true
