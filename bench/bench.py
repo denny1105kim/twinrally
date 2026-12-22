@@ -277,7 +277,7 @@ def solve(data: Path, out: Path, row: dict, args) -> dict:
                 change = change_at(repo, f"twinrally/{item}")
                 entry["versions"].append({"round": turn, "verdict": "rejected", "why": why, "change": change})
             else:
-                entry["failed"].append(why[:300])
+                entry["failed"].append(why.splitlines()[0][:300])  # the rest can name folders of your machine
         if shown["status"] == "closed":
             entry["landed"] = True
             entry["versions"].append({"round": turn, "verdict": "approved", "why": "", "change": change_at(repo, "main")})

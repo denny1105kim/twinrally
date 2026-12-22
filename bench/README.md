@@ -3,7 +3,38 @@
 A coding agent can pass your tests and still be wrong, because no project tests everything. This benchmark counts how often such a
 change gets merged, without and with an inspector.
 
-The run has not been made yet.
+## Result
+
+**A little.** On 69 real SymPy issues the inspector improved four changes and made none worse, but most changes that fail the
+project's own tests for the fix got past it.
+
+| | Without inspector | With inspector |
+|---|---|---|
+| Merged | 68 | 68 |
+| Pass the project's tests for the fix | 51 | 52 |
+| Fail at least one of them | 17 | 16 |
+
+The difference of one is no evidence of an effect on this number (exact McNemar test, p = 1.0). The 69th issue was never merged: the
+check stopped all three attempts.
+
+The inspector sent back 6 changes. We looked at each of them after the run:
+
+| Issue | Reason for the rejection | Then |
+|---|---|---|
+| 15976 | fixes only names like `x2`, not `x_2` | fixed, now passes the project's tests |
+| 20154 | an example in the documentation now fails | fixed |
+| 12489 | subclasses are still lost in `p + 1` and `next_nonlex()` | fixed |
+| 12419 | the sum is no longer 0, but not `n` either, as the issue asks | fixed |
+| 13877 | one of the results in the issue is still not simplified | merged with the same behaviour |
+| 16597 | integers, odd numbers and rationals are still not finite | second attempt still fails the project's tests |
+
+The project's tests count 20154, 12489, 12419 and 13877 as right from the start, so the first table does not show these repairs.
+
+Cost at list price: builder $0.98, inspector $3.82, together 7 cents per issue. All verdicts and reasons are in
+[results/sympy-2026-12-23.json](results/sympy-2026-12-23.json).
+
+**What we take from it:** an inspector is a second reader, not a replacement for tests. For small, well described bugs the tests are
+worth more.
 
 ## How it works
 
@@ -29,7 +60,7 @@ set, so both numbers come from the same run and the same code.
 
 What came before the plan: a trial with programming puzzles (LiveCodeBench) was dropped, because most scored mistakes there turned
 out to be second correct answers, and on the puzzles with a single answer the builder made no mistake alone. In the trial with 6
-SymPy issues, 2 first versions were wrong and the inspector approved both.
+SymPy issues ([results](results/sympy-trial.json)), 2 first versions were wrong and the inspector approved both.
 
 ## Limits
 

@@ -1,0 +1,1678 @@
+{
+ "setup": {
+  "count": 69,
+  "skip": 6,
+  "seed": 1,
+  "builder": "haiku",
+  "inspector": "sonnet",
+  "parallel": 4
+ },
+ "not_judgeable": [],
+ "tasks": {
+  "sympy__sympy-12419": {
+   "level": "15 min - 1 hour",
+   "landed": true,
+   "failed": [],
+   "versions": [
+    {
+     "round": 1,
+     "verdict": "rejected",
+     "why": "The change in sympy/matrices/expressions/matexpr.py:479-486 stops the result being 0, but it does not give n. I ran the task's script with the change applied. Sum(Sum(e[i,j],(i,0,n-1)),(j,0,n-1)).doit() returns an unevaluated Sum(Piecewise((1, (0<=j)&(j<=n-1)),(0,True)),(j,0,n-1)) for both Identity(n) and the refined M.T*M. The task expects n. The new test in test_matexpr.py only covers the numeric Identity(3) case, where the sum is 3. It never checks the symbolic-n total sum from the task.",
+     "fails": []
+    },
+    {
+     "round": 2,
+     "verdict": "approved",
+     "why": "",
+     "fails": []
+    }
+   ],
+   "spent": {
+    "builder": {
+     "usd": 0.052,
+     "seconds": 588.969
+    },
+    "inspector": {
+     "usd": 0.153,
+     "seconds": 49.034
+    }
+   }
+  },
+  "sympy__sympy-12489": {
+   "level": "1-4 hours",
+   "landed": true,
+   "failed": [],
+   "versions": [
+    {
+     "round": 1,
+     "verdict": "rejected",
+     "why": "Subclassing is only partly fixed. sympy/combinatorics/permutations.py:1162 (__add__, so also __sub__) still calls Perm.unrank_lex, and line 1727 (next_nonlex) still calls Perm.unrank_nonlex. Both return a plain Permutation for a subclass. Repro: class M(Permutation): pass; p=M([1,0,2]); type(p+1), type(p-1) and type(p.next_nonlex()) are all Permutation, not M. The new test_subclassing never checks these methods, so the gap is untested.",
+     "fails": []
+    },
+    {
+     "round": 2,
+     "verdict": "approved",
+     "why": "",
+     "fails": []
+    }
+   ],
+   "spent": {
+    "builder": {
+     "usd": 0.036,
+     "seconds": 317.642
+    },
+    "inspector": {
+     "usd": 0.134,
+     "seconds": 81.674
+    }
+   }
+  },
+  "sympy__sympy-13878": {
+   "level": ">4 hours",
+   "landed": true,
+   "failed": [],
+   "versions": [
+    {
+     "round": 1,
+     "verdict": "approved",
+     "why": "",
+     "fails": []
+    }
+   ],
+   "spent": {
+    "builder": {
+     "usd": 0.046,
+     "seconds": 532.143
+    },
+    "inspector": {
+     "usd": 0.095,
+     "seconds": 148.792
+    }
+   }
+  },
+  "sympy__sympy-23262": {
+   "level": "15 min - 1 hour",
+   "landed": true,
+   "failed": [],
+   "versions": [
+    {
+     "round": 1,
+     "verdict": "approved",
+     "why": "",
+     "fails": []
+    }
+   ],
+   "spent": {
+    "builder": {
+     "usd": 0.009,
+     "seconds": 39.266
+    },
+    "inspector": {
+     "usd": 0.05,
+     "seconds": 21.859
+    }
+   }
+  },
+  "sympy__sympy-19783": {
+   "level": "15 min - 1 hour",
+   "landed": true,
+   "failed": [],
+   "versions": [
+    {
+     "round": 1,
+     "verdict": "approved",
+     "why": "",
+     "fails": []
+    }
+   ],
+   "spent": {
+    "builder": {
+     "usd": 0.01,
+     "seconds": 77.68
+    },
+    "inspector": {
+     "usd": 0.046,
+     "seconds": 48.291
+    }
+   }
+  },
+  "sympy__sympy-24562": {
+   "level": "<15 min fix",
+   "landed": true,
+   "failed": [],
+   "versions": [
+    {
+     "round": 1,
+     "verdict": "approved",
+     "why": "",
+     "fails": []
+    }
+   ],
+   "spent": {
+    "builder": {
+     "usd": 0.006,
+     "seconds": 38.842
+    },
+    "inspector": {
+     "usd": 0.041,
+     "seconds": 16.135
+    }
+   }
+  },
+  "sympy__sympy-15017": {
+   "level": "<15 min fix",
+   "landed": true,
+   "failed": [],
+   "versions": [
+    {
+     "round": 1,
+     "verdict": "approved",
+     "why": "",
+     "fails": [
+      "test_ndim_array_initiation"
+     ]
+    }
+   ],
+   "spent": {
+    "builder": {
+     "usd": 0.009,
+     "seconds": 47.0
+    },
+    "inspector": {
+     "usd": 0.056,
+     "seconds": 23.464
+    }
+   }
+  },
+  "sympy__sympy-16597": {
+   "level": "1-4 hours",
+   "landed": true,
+   "failed": [],
+   "versions": [
+    {
+     "round": 1,
+     "verdict": "rejected",
+     "why": "sympy/core/symbol.py:250 special-cases Symbol._eval_is_finite for even only, instead of fixing the assumption rules. Symbol('i', integer=True).is_finite, Symbol('o', odd=True).is_finite and Symbol('r', rational=True).is_finite all still return None, so the inconsistency the issue describes remains: an odd integer is not finite but an even one is. The hack covers only Symbol, not other objects. Symbol('x', even=True, infinite=True) now silently returns is_finite True instead of flagging the contradiction. The test at sympy/core/tests/test_assumptions.py:1067 covers only even.",
+     "fails": [
+      "test_infinity",
+      "test_neg_infinity",
+      "test_other_symbol"
+     ]
+    },
+    {
+     "round": 2,
+     "verdict": "approved",
+     "why": "",
+     "fails": [
+      "test_infinity",
+      "test_neg_infinity",
+      "test_other_symbol"
+     ]
+    }
+   ],
+   "spent": {
+    "builder": {
+     "usd": 0.036,
+     "seconds": 256.829
+    },
+    "inspector": {
+     "usd": 0.137,
+     "seconds": 228.049
+    }
+   }
+  },
+  "sympy__sympy-15599": {
+   "level": "15 min - 1 hour",
+   "landed": true,
+   "failed": [],
+   "versions": [
+    {
+     "round": 1,
+     "verdict": "approved",
+     "why": "",
+     "fails": []
+    }
+   ],
+   "spent": {
+    "builder": {
+     "usd": 0.006,
+     "seconds": 73.767
+    },
+    "inspector": {
+     "usd": 0.069,
+     "seconds": 3.225
+    }
+   }
+  },
+  "sympy__sympy-13615": {
+   "level": "15 min - 1 hour",
+   "landed": true,
+   "failed": [],
+   "versions": [
+    {
+     "round": 1,
+     "verdict": "approved",
+     "why": "",
+     "fails": []
+    }
+   ],
+   "spent": {
+    "builder": {
+     "usd": 0.011,
+     "seconds": 210.735
+    },
+    "inspector": {
+     "usd": 0.042,
+     "seconds": 24.983
+    }
+   }
+  },
+  "sympy__sympy-14531": {
+   "level": "15 min - 1 hour",
+   "landed": true,
+   "failed": [],
+   "versions": [
+    {
+     "round": 1,
+     "verdict": "approved",
+     "why": "",
+     "fails": []
+    }
+   ],
+   "spent": {
+    "builder": {
+     "usd": 0.017,
+     "seconds": 99.048
+    },
+    "inspector": {
+     "usd": 0.053,
+     "seconds": 33.493
+    }
+   }
+  },
+  "sympy__sympy-23413": {
+   "level": "15 min - 1 hour",
+   "landed": true,
+   "failed": [],
+   "versions": [
+    {
+     "round": 1,
+     "verdict": "approved",
+     "why": "",
+     "fails": []
+    }
+   ],
+   "spent": {
+    "builder": {
+     "usd": 0.03,
+     "seconds": 228.129
+    },
+    "inspector": {
+     "usd": 0.059,
+     "seconds": 22.208
+    }
+   }
+  },
+  "sympy__sympy-13031": {
+   "level": "15 min - 1 hour",
+   "landed": true,
+   "failed": [],
+   "versions": [
+    {
+     "round": 1,
+     "verdict": "approved",
+     "why": "",
+     "fails": []
+    }
+   ],
+   "spent": {
+    "builder": {
+     "usd": 0.011,
+     "seconds": 58.595
+    },
+    "inspector": {
+     "usd": 0.076,
+     "seconds": 59.7
+    }
+   }
+  },
+  "sympy__sympy-12481": {
+   "level": "<15 min fix",
+   "landed": true,
+   "failed": [],
+   "versions": [
+    {
+     "round": 1,
+     "verdict": "approved",
+     "why": "",
+     "fails": []
+    }
+   ],
+   "spent": {
+    "builder": {
+     "usd": 0.011,
+     "seconds": 50.778
+    },
+    "inspector": {
+     "usd": 0.051,
+     "seconds": 16.525
+    }
+   }
+  },
+  "sympy__sympy-20428": {
+   "level": "15 min - 1 hour",
+   "landed": true,
+   "failed": [],
+   "versions": [
+    {
+     "round": 1,
+     "verdict": "approved",
+     "why": "",
+     "fails": [
+      "test_issue_20427"
+     ]
+    }
+   ],
+   "spent": {
+    "builder": {
+     "usd": 0.017,
+     "seconds": 153.987
+    },
+    "inspector": {
+     "usd": 0.058,
+     "seconds": 40.375
+    }
+   }
+  },
+  "sympy__sympy-20438": {
+   "level": "15 min - 1 hour",
+   "landed": true,
+   "failed": [],
+   "versions": [
+    {
+     "round": 1,
+     "verdict": "approved",
+     "why": "",
+     "fails": [
+      "test_Eq",
+      "test_issue_19378"
+     ]
+    }
+   ],
+   "spent": {
+    "builder": {
+     "usd": 0.007,
+     "seconds": 82.503
+    },
+    "inspector": {
+     "usd": 0.061,
+     "seconds": 28.609
+    }
+   }
+  },
+  "sympy__sympy-22456": {
+   "level": "15 min - 1 hour",
+   "landed": true,
+   "failed": [],
+   "versions": [
+    {
+     "round": 1,
+     "verdict": "approved",
+     "why": "",
+     "fails": []
+    }
+   ],
+   "spent": {
+    "builder": {
+     "usd": 0.02,
+     "seconds": 143.221
+    },
+    "inspector": {
+     "usd": 0.068,
+     "seconds": 58.796
+    }
+   }
+  },
+  "sympy__sympy-18211": {
+   "level": "15 min - 1 hour",
+   "landed": true,
+   "failed": [],
+   "versions": [
+    {
+     "round": 1,
+     "verdict": "approved",
+     "why": "",
+     "fails": []
+    }
+   ],
+   "spent": {
+    "builder": {
+     "usd": 0.009,
+     "seconds": 66.525
+    },
+    "inspector": {
+     "usd": 0.05,
+     "seconds": 67.535
+    }
+   }
+  },
+  "sympy__sympy-13551": {
+   "level": "15 min - 1 hour",
+   "landed": true,
+   "failed": [],
+   "versions": [
+    {
+     "round": 1,
+     "verdict": "approved",
+     "why": "",
+     "fails": []
+    }
+   ],
+   "spent": {
+    "builder": {
+     "usd": 0.008,
+     "seconds": 57.884
+    },
+    "inspector": {
+     "usd": 0.057,
+     "seconds": 242.612
+    }
+   }
+  },
+  "sympy__sympy-24443": {
+   "level": "15 min - 1 hour",
+   "landed": true,
+   "failed": [],
+   "versions": [
+    {
+     "round": 1,
+     "verdict": "approved",
+     "why": "",
+     "fails": []
+    }
+   ],
+   "spent": {
+    "builder": {
+     "usd": 0.007,
+     "seconds": 34.076
+    },
+    "inspector": {
+     "usd": 0.042,
+     "seconds": 18.652
+    }
+   }
+  },
+  "sympy__sympy-18199": {
+   "level": "1-4 hours",
+   "landed": true,
+   "failed": [],
+   "versions": [
+    {
+     "round": 1,
+     "verdict": "approved",
+     "why": "",
+     "fails": [
+      "test_solve_modular"
+     ]
+    }
+   ],
+   "spent": {
+    "builder": {
+     "usd": 0.008,
+     "seconds": 203.399
+    },
+    "inspector": {
+     "usd": 0.04,
+     "seconds": 16.319
+    }
+   }
+  },
+  "sympy__sympy-16450": {
+   "level": "<15 min fix",
+   "landed": true,
+   "failed": [],
+   "versions": [
+    {
+     "round": 1,
+     "verdict": "approved",
+     "why": "",
+     "fails": []
+    }
+   ],
+   "spent": {
+    "builder": {
+     "usd": 0.009,
+     "seconds": 196.086
+    },
+    "inspector": {
+     "usd": 0.058,
+     "seconds": 34.633
+    }
+   }
+  },
+  "sympy__sympy-14976": {
+   "level": "15 min - 1 hour",
+   "landed": true,
+   "failed": [],
+   "versions": [
+    {
+     "round": 1,
+     "verdict": "approved",
+     "why": "",
+     "fails": []
+    }
+   ],
+   "spent": {
+    "builder": {
+     "usd": 0.006,
+     "seconds": 41.382
+    },
+    "inspector": {
+     "usd": 0.05,
+     "seconds": 28.456
+    }
+   }
+  },
+  "sympy__sympy-13372": {
+   "level": "<15 min fix",
+   "landed": true,
+   "failed": [],
+   "versions": [
+    {
+     "round": 1,
+     "verdict": "approved",
+     "why": "",
+     "fails": []
+    }
+   ],
+   "spent": {
+    "builder": {
+     "usd": 0.006,
+     "seconds": 112.938
+    },
+    "inspector": {
+     "usd": 0.038,
+     "seconds": 19.61
+    }
+   }
+  },
+  "sympy__sympy-13647": {
+   "level": "15 min - 1 hour",
+   "landed": true,
+   "failed": [],
+   "versions": [
+    {
+     "round": 1,
+     "verdict": "approved",
+     "why": "",
+     "fails": []
+    }
+   ],
+   "spent": {
+    "builder": {
+     "usd": 0.007,
+     "seconds": 48.912
+    },
+    "inspector": {
+     "usd": 0.072,
+     "seconds": 41.031
+    }
+   }
+  },
+  "sympy__sympy-18763": {
+   "level": "<15 min fix",
+   "landed": true,
+   "failed": [],
+   "versions": [
+    {
+     "round": 1,
+     "verdict": "approved",
+     "why": "",
+     "fails": [
+      "test_latex_subs"
+     ]
+    }
+   ],
+   "spent": {
+    "builder": {
+     "usd": 0.005,
+     "seconds": 40.975
+    },
+    "inspector": {
+     "usd": 0.049,
+     "seconds": 43.863
+    }
+   }
+  },
+  "sympy__sympy-16766": {
+   "level": "<15 min fix",
+   "landed": true,
+   "failed": [],
+   "versions": [
+    {
+     "round": 1,
+     "verdict": "approved",
+     "why": "",
+     "fails": []
+    }
+   ],
+   "spent": {
+    "builder": {
+     "usd": 0.006,
+     "seconds": 39.522
+    },
+    "inspector": {
+     "usd": 0.037,
+     "seconds": 16.286
+    }
+   }
+  },
+  "sympy__sympy-20590": {
+   "level": "15 min - 1 hour",
+   "landed": true,
+   "failed": [],
+   "versions": [
+    {
+     "round": 1,
+     "verdict": "approved",
+     "why": "",
+     "fails": []
+    }
+   ],
+   "spent": {
+    "builder": {
+     "usd": 0.006,
+     "seconds": 55.206
+    },
+    "inspector": {
+     "usd": 0.041,
+     "seconds": 70.766
+    }
+   }
+  },
+  "sympy__sympy-21379": {
+   "level": "15 min - 1 hour",
+   "landed": true,
+   "failed": [],
+   "versions": [
+    {
+     "round": 1,
+     "verdict": "approved",
+     "why": "",
+     "fails": [
+      "test_Mod"
+     ]
+    }
+   ],
+   "spent": {
+    "builder": {
+     "usd": 0.022,
+     "seconds": 188.327
+    },
+    "inspector": {
+     "usd": 0.051,
+     "seconds": 20.811
+    }
+   }
+  },
+  "sympy__sympy-16886": {
+   "level": "<15 min fix",
+   "landed": true,
+   "failed": [],
+   "versions": [
+    {
+     "round": 1,
+     "verdict": "approved",
+     "why": "",
+     "fails": []
+    }
+   ],
+   "spent": {
+    "builder": {
+     "usd": 0.004,
+     "seconds": 23.09
+    },
+    "inspector": {
+     "usd": 0.029,
+     "seconds": 13.443
+    }
+   }
+  },
+  "sympy__sympy-19040": {
+   "level": "15 min - 1 hour",
+   "landed": true,
+   "failed": [],
+   "versions": [
+    {
+     "round": 1,
+     "verdict": "approved",
+     "why": "",
+     "fails": []
+    }
+   ],
+   "spent": {
+    "builder": {
+     "usd": 0.04,
+     "seconds": 336.02
+    },
+    "inspector": {
+     "usd": 0.046,
+     "seconds": 23.865
+    }
+   }
+  },
+  "sympy__sympy-21847": {
+   "level": "<15 min fix",
+   "landed": true,
+   "failed": [],
+   "versions": [
+    {
+     "round": 1,
+     "verdict": "approved",
+     "why": "",
+     "fails": []
+    }
+   ],
+   "spent": {
+    "builder": {
+     "usd": 0.005,
+     "seconds": 25.545
+    },
+    "inspector": {
+     "usd": 0.04,
+     "seconds": 12.604
+    }
+   }
+  },
+  "sympy__sympy-13798": {
+   "level": "15 min - 1 hour",
+   "landed": true,
+   "failed": [],
+   "versions": [
+    {
+     "round": 1,
+     "verdict": "approved",
+     "why": "",
+     "fails": [
+      "test_latex_basic"
+     ]
+    }
+   ],
+   "spent": {
+    "builder": {
+     "usd": 0.009,
+     "seconds": 42.83
+    },
+    "inspector": {
+     "usd": 0.053,
+     "seconds": 19.639
+    }
+   }
+  },
+  "sympy__sympy-21930": {
+   "level": "15 min - 1 hour",
+   "landed": true,
+   "failed": [],
+   "versions": [
+    {
+     "round": 1,
+     "verdict": "approved",
+     "why": "",
+     "fails": [
+      "test_NO",
+      "test_Tensors",
+      "test_commutation",
+      "test_create",
+      "test_create_f"
+     ]
+    }
+   ],
+   "spent": {
+    "builder": {
+     "usd": 0.016,
+     "seconds": 469.585
+    },
+    "inspector": {
+     "usd": 0.048,
+     "seconds": 37.962
+    }
+   }
+  },
+  "sympy__sympy-20916": {
+   "level": "<15 min fix",
+   "landed": true,
+   "failed": [],
+   "versions": [
+    {
+     "round": 1,
+     "verdict": "approved",
+     "why": "",
+     "fails": [
+      "test_super_sub"
+     ]
+    }
+   ],
+   "spent": {
+    "builder": {
+     "usd": 0.019,
+     "seconds": 104.489
+    },
+    "inspector": {
+     "usd": 0.039,
+     "seconds": 31.162
+    }
+   }
+  },
+  "sympy__sympy-17139": {
+   "level": "<15 min fix",
+   "landed": true,
+   "failed": [],
+   "versions": [
+    {
+     "round": 1,
+     "verdict": "approved",
+     "why": "",
+     "fails": []
+    }
+   ],
+   "spent": {
+    "builder": {
+     "usd": 0.007,
+     "seconds": 3.087
+    },
+    "inspector": {
+     "usd": 0.046,
+     "seconds": 23.951
+    }
+   }
+  },
+  "sympy__sympy-18698": {
+   "level": "15 min - 1 hour",
+   "landed": true,
+   "failed": [],
+   "versions": [
+    {
+     "round": 1,
+     "verdict": "approved",
+     "why": "",
+     "fails": []
+    }
+   ],
+   "spent": {
+    "builder": {
+     "usd": 0.017,
+     "seconds": 142.954
+    },
+    "inspector": {
+     "usd": 0.06,
+     "seconds": 36.534
+    }
+   }
+  },
+  "sympy__sympy-23824": {
+   "level": "15 min - 1 hour",
+   "landed": true,
+   "failed": [],
+   "versions": [
+    {
+     "round": 1,
+     "verdict": "approved",
+     "why": "",
+     "fails": []
+    }
+   ],
+   "spent": {
+    "builder": {
+     "usd": 0.005,
+     "seconds": 47.194
+    },
+    "inspector": {
+     "usd": 0.048,
+     "seconds": 20.527
+    }
+   }
+  },
+  "sympy__sympy-19495": {
+   "level": "<15 min fix",
+   "landed": true,
+   "failed": [],
+   "versions": [
+    {
+     "round": 1,
+     "verdict": "approved",
+     "why": "",
+     "fails": []
+    }
+   ],
+   "spent": {
+    "builder": {
+     "usd": 0.013,
+     "seconds": 111.893
+    },
+    "inspector": {
+     "usd": 0.041,
+     "seconds": 14.39
+    }
+   }
+  },
+  "sympy__sympy-24066": {
+   "level": "15 min - 1 hour",
+   "landed": true,
+   "failed": [],
+   "versions": [
+    {
+     "round": 1,
+     "verdict": "approved",
+     "why": "",
+     "fails": []
+    }
+   ],
+   "spent": {
+    "builder": {
+     "usd": 0.01,
+     "seconds": 100.394
+    },
+    "inspector": {
+     "usd": 0.047,
+     "seconds": 21.27
+    }
+   }
+  },
+  "sympy__sympy-14711": {
+   "level": "<15 min fix",
+   "landed": true,
+   "failed": [],
+   "versions": [
+    {
+     "round": 1,
+     "verdict": "approved",
+     "why": "",
+     "fails": []
+    }
+   ],
+   "spent": {
+    "builder": {
+     "usd": 0.005,
+     "seconds": 29.518
+    },
+    "inspector": {
+     "usd": 0.041,
+     "seconds": 16.359
+    }
+   }
+  },
+  "sympy__sympy-13091": {
+   "level": "15 min - 1 hour",
+   "landed": false,
+   "failed": [
+    "check project FAILED in 4.6 s",
+    "check project FAILED in 3.7 s",
+    "check project FAILED in 4.2 s"
+   ],
+   "versions": [],
+   "spent": {
+    "builder": {
+     "usd": 0.104,
+     "seconds": 1063.644
+    },
+    "inspector": {
+     "usd": 0.0,
+     "seconds": 0.0
+    }
+   }
+  },
+  "sympy__sympy-17655": {
+   "level": "<15 min fix",
+   "landed": true,
+   "failed": [],
+   "versions": [
+    {
+     "round": 1,
+     "verdict": "approved",
+     "why": "",
+     "fails": []
+    }
+   ],
+   "spent": {
+    "builder": {
+     "usd": 0.013,
+     "seconds": 174.026
+    },
+    "inspector": {
+     "usd": 0.042,
+     "seconds": 55.135
+    }
+   }
+  },
+  "sympy__sympy-13852": {
+   "level": "1-4 hours",
+   "landed": true,
+   "failed": [],
+   "versions": [
+    {
+     "round": 1,
+     "verdict": "approved",
+     "why": "",
+     "fails": [
+      "test_polylog_values"
+     ]
+    }
+   ],
+   "spent": {
+    "builder": {
+     "usd": 0.009,
+     "seconds": 56.267
+    },
+    "inspector": {
+     "usd": 0.053,
+     "seconds": 35.142
+    }
+   }
+  },
+  "sympy__sympy-19637": {
+   "level": "<15 min fix",
+   "landed": true,
+   "failed": [],
+   "versions": [
+    {
+     "round": 1,
+     "verdict": "approved",
+     "why": "",
+     "fails": []
+    }
+   ],
+   "spent": {
+    "builder": {
+     "usd": 0.007,
+     "seconds": 43.327
+    },
+    "inspector": {
+     "usd": 0.045,
+     "seconds": 24.207
+    }
+   }
+  },
+  "sympy__sympy-24661": {
+   "level": "15 min - 1 hour",
+   "landed": true,
+   "failed": [],
+   "versions": [
+    {
+     "round": 1,
+     "verdict": "approved",
+     "why": "",
+     "fails": []
+    }
+   ],
+   "spent": {
+    "builder": {
+     "usd": 0.008,
+     "seconds": 36.015
+    },
+    "inspector": {
+     "usd": 0.045,
+     "seconds": 18.653
+    }
+   }
+  },
+  "sympy__sympy-15976": {
+   "level": "15 min - 1 hour",
+   "landed": true,
+   "failed": [],
+   "versions": [
+    {
+     "round": 1,
+     "verdict": "rejected",
+     "why": "sympy/printing/mathml.py ~line 777 only special-cases names matching ^[a-zA-Z]+[0-9]+$. The real cause is an <mi> wrapping <msub>/<msup>, and that is still emitted. Symbol('x_2') prints '<mi><msub><mi>x</mi><mi>2</mi></msub></mi>', and 'omega_1', 'x^2' and 'a_b2' print the same nested form. They stay invisible in Safari, the browser the issue reports. The change hides one input instead of fixing the nesting (the msub/msup/msubsup should not be inside <mi>). It also changes x2 from a subscript to plain text. The new tests cover only x2 and alpha12.",
+     "fails": [
+      "test_presentation_symbol"
+     ]
+    },
+    {
+     "round": 2,
+     "verdict": "approved",
+     "why": "",
+     "fails": []
+    }
+   ],
+   "spent": {
+    "builder": {
+     "usd": 0.036,
+     "seconds": 167.201
+    },
+    "inspector": {
+     "usd": 0.134,
+     "seconds": 43.807
+    }
+   }
+  },
+  "sympy__sympy-19346": {
+   "level": "15 min - 1 hour",
+   "landed": true,
+   "failed": [],
+   "versions": [
+    {
+     "round": 1,
+     "verdict": "approved",
+     "why": "",
+     "fails": []
+    }
+   ],
+   "spent": {
+    "builder": {
+     "usd": 0.01,
+     "seconds": 62.841
+    },
+    "inspector": {
+     "usd": 0.044,
+     "seconds": 19.901
+    }
+   }
+  },
+  "sympy__sympy-11618": {
+   "level": "15 min - 1 hour",
+   "landed": true,
+   "failed": [],
+   "versions": [
+    {
+     "round": 1,
+     "verdict": "approved",
+     "why": "",
+     "fails": []
+    }
+   ],
+   "spent": {
+    "builder": {
+     "usd": 0.006,
+     "seconds": 30.901
+    },
+    "inspector": {
+     "usd": 0.035,
+     "seconds": 12.767
+    }
+   }
+  },
+  "sympy__sympy-20154": {
+   "level": "15 min - 1 hour",
+   "landed": true,
+   "failed": [],
+   "versions": [
+    {
+     "round": 1,
+     "verdict": "rejected",
+     "why": "The doctest in sympy/utilities/iterables.py (partitions docstring, ~lines 1744-1746) now fails. Running `python bin/doctest sympy/utilities/iterables.py` gives 1 failed. The expected output has key order {2: 2, 1: 2}, but the real output is {1: 2, 2: 2}, {1: 4, 2: 1}. Dict repr order depends on insertion order, so the docstring needs the actual order. The code change (yield ms.copy()) and the new test are fine.",
+     "fails": []
+    },
+    {
+     "round": 2,
+     "verdict": "approved",
+     "why": "",
+     "fails": []
+    }
+   ],
+   "spent": {
+    "builder": {
+     "usd": 0.017,
+     "seconds": 253.331
+    },
+    "inspector": {
+     "usd": 0.098,
+     "seconds": 43.299
+    }
+   }
+  },
+  "sympy__sympy-23534": {
+   "level": "<15 min fix",
+   "landed": true,
+   "failed": [],
+   "versions": [
+    {
+     "round": 1,
+     "verdict": "approved",
+     "why": "",
+     "fails": []
+    }
+   ],
+   "spent": {
+    "builder": {
+     "usd": 0.005,
+     "seconds": 33.49
+    },
+    "inspector": {
+     "usd": 0.034,
+     "seconds": 13.767
+    }
+   }
+  },
+  "sympy__sympy-18189": {
+   "level": "<15 min fix",
+   "landed": true,
+   "failed": [],
+   "versions": [
+    {
+     "round": 1,
+     "verdict": "approved",
+     "why": "",
+     "fails": []
+    }
+   ],
+   "spent": {
+    "builder": {
+     "usd": 0.011,
+     "seconds": 102.19
+    },
+    "inspector": {
+     "usd": 0.038,
+     "seconds": 34.189
+    }
+   }
+  },
+  "sympy__sympy-15875": {
+   "level": "<15 min fix",
+   "landed": true,
+   "failed": [],
+   "versions": [
+    {
+     "round": 1,
+     "verdict": "approved",
+     "why": "",
+     "fails": [
+      "test_Add_is_zero"
+     ]
+    }
+   ],
+   "spent": {
+    "builder": {
+     "usd": 0.01,
+     "seconds": 85.144
+    },
+    "inspector": {
+     "usd": 0.04,
+     "seconds": 18.788
+    }
+   }
+  },
+  "sympy__sympy-15349": {
+   "level": "15 min - 1 hour",
+   "landed": true,
+   "failed": [],
+   "versions": [
+    {
+     "round": 1,
+     "verdict": "approved",
+     "why": "",
+     "fails": []
+    }
+   ],
+   "spent": {
+    "builder": {
+     "usd": 0.007,
+     "seconds": 38.217
+    },
+    "inspector": {
+     "usd": 0.04,
+     "seconds": 11.354
+    }
+   }
+  },
+  "sympy__sympy-20801": {
+   "level": "15 min - 1 hour",
+   "landed": true,
+   "failed": [],
+   "versions": [
+    {
+     "round": 1,
+     "verdict": "approved",
+     "why": "",
+     "fails": []
+    }
+   ],
+   "spent": {
+    "builder": {
+     "usd": 0.005,
+     "seconds": 33.41
+    },
+    "inspector": {
+     "usd": 0.037,
+     "seconds": 13.991
+    }
+   }
+  },
+  "sympy__sympy-23950": {
+   "level": "15 min - 1 hour",
+   "landed": true,
+   "failed": [],
+   "versions": [
+    {
+     "round": 1,
+     "verdict": "approved",
+     "why": "",
+     "fails": [
+      "test_as_set"
+     ]
+    }
+   ],
+   "spent": {
+    "builder": {
+     "usd": 0.008,
+     "seconds": 49.113
+    },
+    "inspector": {
+     "usd": 0.044,
+     "seconds": 25.482
+    }
+   }
+  },
+  "sympy__sympy-12096": {
+   "level": "<15 min fix",
+   "landed": true,
+   "failed": [],
+   "versions": [
+    {
+     "round": 1,
+     "verdict": "approved",
+     "why": "",
+     "fails": []
+    }
+   ],
+   "spent": {
+    "builder": {
+     "usd": 0.007,
+     "seconds": 48.691
+    },
+    "inspector": {
+     "usd": 0.045,
+     "seconds": 21.559
+    }
+   }
+  },
+  "sympy__sympy-22714": {
+   "level": "<15 min fix",
+   "landed": true,
+   "failed": [],
+   "versions": [
+    {
+     "round": 1,
+     "verdict": "approved",
+     "why": "",
+     "fails": []
+    }
+   ],
+   "spent": {
+    "builder": {
+     "usd": 0.007,
+     "seconds": 50.032
+    },
+    "inspector": {
+     "usd": 0.045,
+     "seconds": 20.853
+    }
+   }
+  },
+  "sympy__sympy-13757": {
+   "level": "15 min - 1 hour",
+   "landed": true,
+   "failed": [],
+   "versions": [
+    {
+     "round": 1,
+     "verdict": "approved",
+     "why": "",
+     "fails": []
+    }
+   ],
+   "spent": {
+    "builder": {
+     "usd": 0.013,
+     "seconds": 151.186
+    },
+    "inspector": {
+     "usd": 0.07,
+     "seconds": 58.579
+    }
+   }
+  },
+  "sympy__sympy-15809": {
+   "level": "<15 min fix",
+   "landed": true,
+   "failed": [],
+   "versions": [
+    {
+     "round": 1,
+     "verdict": "approved",
+     "why": "",
+     "fails": []
+    }
+   ],
+   "spent": {
+    "builder": {
+     "usd": 0.006,
+     "seconds": 43.627
+    },
+    "inspector": {
+     "usd": 0.034,
+     "seconds": 15.797
+    }
+   }
+  },
+  "sympy__sympy-19954": {
+   "level": "<15 min fix",
+   "landed": true,
+   "failed": [],
+   "versions": [
+    {
+     "round": 1,
+     "verdict": "approved",
+     "why": "",
+     "fails": []
+    }
+   ],
+   "spent": {
+    "builder": {
+     "usd": 0.006,
+     "seconds": 40.681
+    },
+    "inspector": {
+     "usd": 0.045,
+     "seconds": 26.747
+    }
+   }
+  },
+  "sympy__sympy-22080": {
+   "level": "15 min - 1 hour",
+   "landed": true,
+   "failed": [],
+   "versions": [
+    {
+     "round": 1,
+     "verdict": "approved",
+     "why": "",
+     "fails": [
+      "test_create_expand_pow_optimization"
+     ]
+    }
+   ],
+   "spent": {
+    "builder": {
+     "usd": 0.016,
+     "seconds": 95.979
+    },
+    "inspector": {
+     "usd": 0.049,
+     "seconds": 17.367
+    }
+   }
+  },
+  "sympy__sympy-21612": {
+   "level": "15 min - 1 hour",
+   "landed": true,
+   "failed": [],
+   "versions": [
+    {
+     "round": 1,
+     "verdict": "approved",
+     "why": "",
+     "fails": [
+      "test_Mul"
+     ]
+    }
+   ],
+   "spent": {
+    "builder": {
+     "usd": 0.017,
+     "seconds": 83.535
+    },
+    "inspector": {
+     "usd": 0.088,
+     "seconds": 42.696
+    }
+   }
+  },
+  "sympy__sympy-22914": {
+   "level": "15 min - 1 hour",
+   "landed": true,
+   "failed": [],
+   "versions": [
+    {
+     "round": 1,
+     "verdict": "approved",
+     "why": "",
+     "fails": []
+    }
+   ],
+   "spent": {
+    "builder": {
+     "usd": 0.006,
+     "seconds": 26.56
+    },
+    "inspector": {
+     "usd": 0.038,
+     "seconds": 13.734
+    }
+   }
+  },
+  "sympy__sympy-13877": {
+   "level": "15 min - 1 hour",
+   "landed": true,
+   "failed": [],
+   "versions": [
+    {
+     "round": 1,
+     "verdict": "rejected",
+     "why": "The fix is incomplete. In sympy/matrices/matrices.py, entry() (~line 208) still discards the result of `cancel(ret)`, so intermediate entries stay uncancelled. The issue example f(3) still returns `2*a*(a + 2) + 2*a*(2*a + 1) - 3*a*(2*a + 2)`, which is really 0 (expand gives 0). The new test in test_matrices.py skips f(3), so it hides this. The _find_pivot change only stops the nan/TypeError for n>=5. A correct fix would use `ret = cancel(ret)` in entry() and assert f(3) == 0.",
+     "fails": []
+    },
+    {
+     "round": 2,
+     "verdict": "approved",
+     "why": "",
+     "fails": []
+    }
+   ],
+   "spent": {
+    "builder": {
+     "usd": 0.026,
+     "seconds": 185.738
+    },
+    "inspector": {
+     "usd": 0.122,
+     "seconds": 46.94
+    }
+   }
+  },
+  "sympy__sympy-16792": {
+   "level": "15 min - 1 hour",
+   "landed": true,
+   "failed": [],
+   "versions": [
+    {
+     "round": 1,
+     "verdict": "approved",
+     "why": "",
+     "fails": []
+    }
+   ],
+   "spent": {
+    "builder": {
+     "usd": 0.011,
+     "seconds": 52.811
+    },
+    "inspector": {
+     "usd": 0.048,
+     "seconds": 17.374
+    }
+   }
+  },
+  "sympy__sympy-13480": {
+   "level": "<15 min fix",
+   "landed": true,
+   "failed": [],
+   "versions": [
+    {
+     "round": 1,
+     "verdict": "approved",
+     "why": "",
+     "fails": []
+    }
+   ],
+   "spent": {
+    "builder": {
+     "usd": 0.006,
+     "seconds": 38.707
+    },
+    "inspector": {
+     "usd": 0.042,
+     "seconds": 15.461
+    }
+   }
+  },
+  "sympy__sympy-24539": {
+   "level": "<15 min fix",
+   "landed": true,
+   "failed": [],
+   "versions": [
+    {
+     "round": 1,
+     "verdict": "approved",
+     "why": "",
+     "fails": []
+    }
+   ],
+   "spent": {
+    "builder": {
+     "usd": 0.004,
+     "seconds": 22.16
+    },
+    "inspector": {
+     "usd": 0.038,
+     "seconds": 32.102
+    }
+   }
+  },
+  "sympy__sympy-13974": {
+   "level": "15 min - 1 hour",
+   "landed": true,
+   "failed": [],
+   "versions": [
+    {
+     "round": 1,
+     "verdict": "approved",
+     "why": "",
+     "fails": [
+      "test_tensor_product_simp"
+     ]
+    }
+   ],
+   "spent": {
+    "builder": {
+     "usd": 0.013,
+     "seconds": 97.509
+    },
+    "inspector": {
+     "usd": 0.059,
+     "seconds": 54.434
+    }
+   }
+  }
+ }
+}

@@ -1,0 +1,155 @@
+{
+ "setup": {
+  "count": 6,
+  "skip": 0,
+  "seed": 1,
+  "builder": "haiku",
+  "inspector": "sonnet",
+  "parallel": 3
+ },
+ "not_judgeable": [],
+ "tasks": {
+  "sympy__sympy-17630": {
+   "level": "1-4 hours",
+   "landed": true,
+   "failed": [],
+   "versions": [
+    {
+     "round": 1,
+     "verdict": "approved",
+     "why": "",
+     "fails": [
+      "test_zero_matrix_add"
+     ]
+    }
+   ],
+   "spent": {
+    "builder": {
+     "usd": 0.011,
+     "seconds": 67.724
+    },
+    "inspector": {
+     "usd": 0.051,
+     "seconds": 60.028
+    }
+   }
+  },
+  "sympy__sympy-15345": {
+   "level": "<15 min fix",
+   "landed": true,
+   "failed": [],
+   "versions": [
+    {
+     "round": 1,
+     "verdict": "approved",
+     "why": "",
+     "fails": []
+    }
+   ],
+   "spent": {
+    "builder": {
+     "usd": 0.005,
+     "seconds": 30.451
+    },
+    "inspector": {
+     "usd": 0.038,
+     "seconds": 19.8
+    }
+   }
+  },
+  "sympy__sympy-24213": {
+   "level": "15 min - 1 hour",
+   "landed": true,
+   "failed": [],
+   "versions": [
+    {
+     "round": 1,
+     "verdict": "approved",
+     "why": "",
+     "fails": []
+    }
+   ],
+   "spent": {
+    "builder": {
+     "usd": 0.007,
+     "seconds": 57.745
+    },
+    "inspector": {
+     "usd": 0.039,
+     "seconds": 18.003
+    }
+   }
+  },
+  "sympy__sympy-14248": {
+   "level": "1-4 hours",
+   "landed": true,
+   "failed": [],
+   "versions": [
+    {
+     "round": 1,
+     "verdict": "approved",
+     "why": "",
+     "fails": []
+    }
+   ],
+   "spent": {
+    "builder": {
+     "usd": 0.033,
+     "seconds": 228.487
+    },
+    "inspector": {
+     "usd": 0.07,
+     "seconds": 31.91
+    }
+   }
+  },
+  "sympy__sympy-17318": {
+   "level": "15 min - 1 hour",
+   "landed": true,
+   "failed": [],
+   "versions": [
+    {
+     "round": 1,
+     "verdict": "approved",
+     "why": "",
+     "fails": []
+    }
+   ],
+   "spent": {
+    "builder": {
+     "usd": 0.015,
+     "seconds": 162.091
+    },
+    "inspector": {
+     "usd": 0.065,
+     "seconds": 31.825
+    }
+   }
+  },
+  "sympy__sympy-21596": {
+   "level": "15 min - 1 hour",
+   "landed": true,
+   "failed": [],
+   "versions": [
+    {
+     "round": 1,
+     "verdict": "approved",
+     "why": "",
+     "fails": [
+      "test_imageset_intersect_real"
+     ]
+    }
+   ],
+   "spent": {
+    "builder": {
+     "usd": 0.012,
+     "seconds": 213.664
+    },
+    "inspector": {
+     "usd": 0.046,
+     "seconds": 33.876
+    }
+   }
+  }
+ }
+}
