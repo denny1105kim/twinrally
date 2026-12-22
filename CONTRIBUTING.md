@@ -3,7 +3,7 @@
 Keep changes small and tested.
 
 ```bash
-git clone https://github.com/denny1105kim/denny1105kim-Twinrally twinrally && cd twinrally
+git clone https://github.com/denny1105kim/twinrally && cd twinrally
 uv venv && uv pip install -e . pytest ruff      # or: python3 -m venv .venv && .venv/bin/pip install -e . pytest ruff
 .venv/bin/python -m pytest -q                    # tests with real Beads run when `bd` is installed, and take some minutes
 ruff check . && ruff format --check .

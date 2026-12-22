@@ -26,6 +26,12 @@ classifiers = [
 ]
 dependencies = []
 
+[project.urls]
+Homepage = "https://github.com/denny1105kim/twinrally"
+Documentation = "https://github.com/denny1105kim/twinrally/tree/main/docs"
+Changelog = "https://github.com/denny1105kim/twinrally/blob/main/CHANGELOG.md"
+Issues = "https://github.com/denny1105kim/twinrally/issues"
+
 [project.scripts]
 twinrally = "twinrally.cli:main"
 
