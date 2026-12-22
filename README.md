@@ -59,16 +59,15 @@ twinrally board                  # who is doing what
 
 ```mermaid
 flowchart LR
-    You([You]) -->|item| B[Builder]
-    B -->|done| T{Your tests}
-    T -->|pass| I[Inspector]
+    B[Builder] -->|done| T{Your tests}
     T -->|fail| B
+    T -->|pass| I[Inspector]
     I -->|reject, with reasons| B
-    I -->|approve| Q[Merge queue]
-    Q -->|tests pass again| M([Merged])
+    I -->|approve| M([Merged])
 ```
 
-Twinrally runs the tests itself, so "all tests pass" is a fact and not a claim.
+Twinrally runs the tests itself, so "all tests pass" is a fact and not a claim. Approved work goes through a merge queue, where the
+tests run once more on the merged result.
 [More about how it works](https://github.com/denny1105kim/twinrally/blob/main/docs/how-it-works.md)
 
 **How much does the inspector help?** We measured it on 69 real SymPy issues, with Claude Haiku building and Claude Sonnet

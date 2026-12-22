@@ -58,9 +58,9 @@ set, so both numbers come from the same run and the same code.
 - Also reported: right versions the inspector rejected, items that were not merged, list price and time.
 - One run. The result is published whatever it is.
 
-What came before the plan: a trial with programming puzzles (LiveCodeBench) was dropped, because most scored mistakes there turned
-out to be second correct answers, and on the puzzles with a single answer the builder made no mistake alone. In the trial with 6
-SymPy issues ([results](results/sympy-trial.json)), 2 first versions were wrong and the inspector approved both.
+What came before the plan: a trial with 12 programming puzzles (LiveCodeBench) was dropped. The three scored as wrong all accept more
+than one answer, which a comparison with one stored answer cannot judge, and on the others the builder merged no mistake alone. In
+the trial with 6 SymPy issues ([results](results/sympy-trial.json)), 2 first versions were wrong and the inspector approved both.
 
 ## Limits
 
