@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 300" role="img" aria-label="Twinrally: one agent builds, the other inspects">
+  <rect width="1200" height="300" rx="20" fill="#10231c"/>
+  <g font-family="ui-sans-serif, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">
+    <text x="72" y="152" font-size="84" font-weight="700" letter-spacing="-2" fill="#f4f7f2">twinrally</text>
+    <text x="76" y="202" font-size="27" fill="#a9c2b5">One agent builds. The other inspects.</text>
+    <g font-size="21" font-weight="600" text-anchor="middle">
+      <rect x="640" y="176" width="160" height="60" rx="12" fill="#f4f7f2"/>
+      <text x="720" y="213" fill="#10231c">builder</text>
+      <rect x="968" y="176" width="160" height="60" rx="12" fill="none" stroke="#f4f7f2" stroke-width="2.5"/>
+      <text x="1048" y="213" fill="#f4f7f2">inspector</text>
+    </g>
+  </g>
+  <path d="M720 160 Q884 0 1048 160" fill="none" stroke="#a9c2b5" stroke-width="3" stroke-dasharray="2 12" stroke-linecap="round"/>
+  <path d="M884 160 V236" stroke="#3f5c50" stroke-width="3"/>
+  <circle cx="937" cy="88" r="15" fill="#d7f05a"/>
+</svg>
