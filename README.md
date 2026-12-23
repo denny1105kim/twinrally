@@ -12,7 +12,8 @@
 <p align="center">English · <a href="https://github.com/denny1105kim/twinrally/blob/main/README.ko.md">한국어</a></p>
 
 **Two coding agents on one repository.** One builds, the other inspects. The work goes back and forth until your tests pass and the
-inspector agrees, and only then is it merged. Works with Claude Code, Codex CLI, Gemini CLI or any command-line agent.
+inspector agrees, and only then is it merged. A usage limit, a switch of accounts or a crash does not cost you the work: the next
+agent goes on from where the last one stopped. Works with Claude Code, Codex CLI, Gemini CLI or any command-line agent.
 
 <p align="center">
   <img src="https://raw.githubusercontent.com/denny1105kim/twinrally/main/docs/demo.svg" alt="Recording of a run: the inspector rejects a change, the builder fixes it, it is merged" width="88%">
@@ -58,18 +59,18 @@ twinrally board                  # who is doing what
 
 ## How it works
 
-```mermaid
-flowchart LR
-    B[Builder] -->|done| T{Your tests}
-    T -->|fail| B
-    T -->|pass| I[Inspector]
-    I -->|reject, with reasons| B
-    I -->|approve| M([Merged])
-```
+<p align="center">
+  <img src="https://raw.githubusercontent.com/denny1105kim/twinrally/main/docs/flow.svg" alt="The builder hands work to your tests, then to the inspector; failures and rejections go back to the builder" width="88%">
+</p>
 
 Twinrally runs the tests itself, so "all tests pass" is a fact and not a claim. Approved work goes through a merge queue, where the
 tests run once more on the merged result.
 [More about how it works](https://github.com/denny1105kim/twinrally/blob/main/docs/how-it-works.md)
+
+**Tried with real agents.** Every one of these was run with Claude Code, not only with a fake: build, reject, fix, merge; a
+question to the other agent and its answer; an account that is logged out, and a switch to another; Ctrl-C and a killed runner in the
+middle of the work; a person as inspector. What we could not try on purpose is a real usage limit. That path is tested against the
+messages users of the three programs have reported. [What breaks, and what happens then](https://github.com/denny1105kim/twinrally/blob/main/docs/how-it-works.md#what-survives-a-crash)
 
 **How much does the inspector help?** We measured it on 69 real SymPy issues, with Claude Haiku building and Claude Sonnet
 inspecting. It sent back six changes; by our own check, four of them came back better and none worse. But most changes that fail
@@ -82,10 +83,11 @@ tests.
 | Feature | What it does |
 |---|---|
 | **Builder and inspector** | Nothing is merged before a second agent, or you, approved it. |
+| **Nothing is lost** | After a usage limit, a logged-out account, Ctrl-C or a killed runner, the next agent goes on from the files that were written. |
+| **Account switching** | Change the login while agents run, or name another agent that steps in at a limit. |
+| **Questions** | An agent can ask another role, and goes on from its work when the answer is there. |
 | **Parallel work** | Every item has its own git worktree. Finished work is merged one at a time. |
-| **Questions** | An agent can ask another role, and goes on when the answer is there. |
-| **Account switching** | Change the login while agents run. The next agent picks up the unfinished work. |
-| **Your rules** | Ten built-in rules to tune or turn off, and your own as small scripts. |
+| **Your rules** | Eleven built-in rules to tune or turn off, and your own as small scripts. |
 | **Scheduled checks** | A check that fails twice in a row opens one item, not ten. |
 | **Notifications** | tmux, webhook, file, or any command. |
 

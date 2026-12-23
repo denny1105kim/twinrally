@@ -27,6 +27,10 @@ and not a command, but no wording is a wall. Do not let strangers write items fo
 **A check runs the agent's code.** Running tests means running whatever was just written, on your machine, before anyone looked at it.
 The script a check names is protected from agents; the tests it runs are not.
 
+**`agents_run_checks` moves that forward.** It is off unless you switch it on. With it a builder may run the check itself, while it
+works. The rules about paths are applied when the agent has stopped, so until then it can run what it has written, a changed check
+script included. Twinrally would refuse to merge such a change, but by then it has run.
+
 **The ledger trusts its writers.** Names of roles are not passwords: anyone who can run `twinrally` can say `--role lead`, and anyone
 who can write to the store can write anything. Reserved marks in notes are refused and their author is compared, which stops
 accidents, not an attacker with access. An agent with a shell could call `bd` or edit the ledger file directly.

@@ -14,6 +14,7 @@ Every rule is on by default. `enabled = false` switches it off; the other keys c
 | `attempts` | more agent runs on an item after `max` failures, or more than `max_questions` questions, until a person says `twinrally retry` | `max` (3), `max_questions` (5) |
 | `role_paths` | agent work outside the role's `paths` | |
 | `protected_paths` | agent work that changes these files, whatever the role | `paths` (`twinrally.toml`, `.twinrally/**`, `.github/workflows/**`), `checks` (true): also every file named in a check or a custom rule |
+| `generated_files` | removes new files that tools write while they run, before an agent's work is committed | `paths` (`**/__pycache__/**`, `**/*.pyc`, `**/.pytest_cache/**`, `**/.mypy_cache/**`, `**/.ruff_cache/**`, `**/node_modules/**`, `**/.DS_Store`) |
 
 With `labels` in `proof_on_close`, items that carry one of them need a reason that matches `pattern`. The default pattern asks for a
 digit: a number somebody measured.
