@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "twinrally"
-version = "0.1.0"
+version = "0.2.0"
 description = "A rally between two coding agents: one builds, one inspects, back and forth until it is proven."
 readme = "README.md"
 requires-python = ">=3.11"
