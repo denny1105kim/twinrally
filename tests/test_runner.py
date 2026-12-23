@@ -178,8 +178,19 @@ def test_unknown_files_can_be_serial(make):
     assert len(Runner(ledger).choose({})) == 1
 
 
-def test_a_missing_program_does_not_spin(make):
+def test_a_missing_program_is_named_and_nothing_starts(make):
     ledger = make(lambda s: s["providers"]["fake"].update(command=["no-such-program-here"]))
+    one = item(ledger, "done")
+    outcomes, lines = run(ledger)
+    assert outcomes == [] and not ledger.store.notes(one.id)
+    assert any(line.startswith("waits") and "`no-such-program-here` is not installed" in line for line in lines)
+    assert ledger.store.get(one.id).status == OPEN
+
+
+def test_a_program_that_cannot_be_started_does_not_spin(make, tmp_path):
+    broken = tmp_path / "broken"
+    broken.write_text("this is no program")
+    ledger = make(lambda s: s["providers"]["fake"].update(command=[str(broken)]))
     one = item(ledger, "done")
     runner = Runner(ledger, say=lambda text: None)
     thread = threading.Thread(target=runner.run, kwargs={"idle_s": 0.05})
@@ -190,6 +201,9 @@ def test_a_missing_program_does_not_spin(make):
     errors = [n for n in ledger.store.notes(one.id) if N.read_marker(n.text)[0] == "run-error"]
     assert len(errors) == 1 and "could not start" in errors[0].text
     assert ledger.store.get(one.id).status == OPEN
+    for _ in range(3):  # and each try does not leave a branch behind
+        run(ledger)
+    assert git(ledger.config.root, "branch", "--list", "twinrally/*").split() == [f"twinrally/{one.id}"]
 
 
 def test_stop_ends_the_agents_and_frees_the_items(ledger, repo):

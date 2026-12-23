@@ -130,6 +130,12 @@ def doctor(ledger: Ledger) -> list[tuple[str, str]]:
                 add("WARN", f"role {role.name}: `{program} --version` gave no answer ({error})")
         if role.notify not in ("none", "stdout") and not role.target:
             add("FAIL", f"role {role.name}: notify = {role.notify!r} needs a target")
+    for role in config.roles.values():
+        for name in role.fallback:
+            maker = config.accounts[name].provider if name in config.accounts else name
+            program = config.providers[maker].command[0]
+            if not (shutil.which(program) or (config.root / program).is_file()):
+                add("WARN", f"role {role.name}: its fallback {name} will be skipped, `{program}` is not installed")
     for account in config.accounts.values():
         if Path(account.home).expanduser().is_dir():
             add("OK", f"account {account.name}: {account.provider}, its login folder exists")

@@ -5,6 +5,7 @@ An unknown key is an error: a misspelled rule that silently does nothing is wors
 
 from __future__ import annotations
 
+import re
 import tomllib
 from dataclasses import dataclass, field, fields
 from pathlib import Path
@@ -17,12 +18,14 @@ PROVIDERS: dict[str, dict] = {
     # The prompt goes in on stdin, so its size is not limited by the command line and it does not show up in `ps`.
     # home_var: the variable that moves the folder in which the program keeps its login.
     # key_vars: keys that would win over that login, so they are not passed on when a role runs with an account.
+    # allow_flag: how the program is told that it may run one command by itself; {command} stands for that command.
     "claude": {
         "command": ["claude", "-p", "--permission-mode", "acceptEdits"],
         "model_flag": "--model",
         "home_var": "CLAUDE_CONFIG_DIR",
         "key_vars": ["ANTHROPIC_API_KEY", "ANTHROPIC_AUTH_TOKEN", "CLAUDE_CODE_OAUTH_TOKEN"],
         "login": ["claude", "auth", "login"],
+        "allow_flag": ["--allowedTools", "Bash({command})"],
     },
     "codex": {
         "command": ["codex", "exec", "--sandbox", "workspace-write", "-"],
@@ -55,6 +58,18 @@ RULES: dict[str, dict] = {
         "checks": True,
         "paths": ["twinrally.toml", ".twinrally/**", ".github/workflows/**"],
     },
+    "generated_files": {
+        "enabled": True,
+        "paths": [
+            "**/__pycache__/**",
+            "**/*.pyc",
+            "**/.pytest_cache/**",
+            "**/.mypy_cache/**",
+            "**/.ruff_cache/**",
+            "**/node_modules/**",
+            "**/.DS_Store",
+        ],
+    },
 }
 
 
@@ -82,13 +97,16 @@ class Provider:
     home_var: str = ""
     key_vars: list[str] = field(default_factory=list)
     login: list[str] = field(default_factory=list)
+    allow_flag: list[str] = field(default_factory=list)
+    # What the programs print when a limit is reached or the login is gone. Narrow on purpose: an agent that fails while
+    # it writes about rate limits or logins must not be taken for one that ran into them.
     limit_pattern: str = (
-        r"(usage|session|weekly|daily|rate|spend|[0-9]+.?hour) limit|limit (has been )?reached|(hit|reached) your .{0,30}limit"
-        r"|quota (exceeded|exhausted)|resource_exhausted|usage_limit_reached"
+        r"(usage|session|weekly|daily|rate|spend|[0-9]+.?hour)[ _-]?limit[ _]?(reached|exceeded|error|hit)"
+        r"|(hit|reached|exceed(ed)?) your (?!context)[^.\n]{0,30}limit|your limit will reset"
+        r"|quota (exceeded|exhausted)|(exceeded|exhausted) your [^.\n]{0,30}(quota|capacity)|resource[ _]exhausted"
+        r"|usage_limit_reached"
     )
-    login_pattern: str = (
-        r"not logged in|please (run )?.{0,3}/?log ?in|invalid api key|authentication (failed|error)|401 unauthorized"
-    )
+    login_pattern: str = r"not logged in|please run /login|authentication_error|set an auth method"
 
 
 @dataclass
@@ -144,6 +162,7 @@ class Run:
     unknown_touches: str = "parallel"
     escalate_to: str = ""
     limit_pause_minutes: int = 30
+    agents_run_checks: bool = False
 
 
 @dataclass
@@ -242,6 +261,17 @@ def parse(raw: dict, root: Path) -> Config:
         providers[name] = _build(Provider, name, {**PROVIDERS.get(name, {}), **table}, f"[providers.{name}]")
         if not providers[name].command:
             raise ConfigError(f"[providers.{name}] needs a command")
+        if providers[name].allow_flag and not any("{command}" in part for part in providers[name].allow_flag):
+            raise ConfigError(f"[providers.{name}] allow_flag needs {{command}} where the command goes")
+        for key in ("limit_pattern", "login_pattern"):
+            # Checked here and not after the first paid run. A pattern that matches everything would turn every failure
+            # into a break.
+            try:
+                pattern = re.compile(getattr(providers[name], key), re.I)
+            except re.error as error:
+                raise ConfigError(f"[providers.{name}] {key} is not a regular expression: {error}") from None
+            if pattern.search("") or pattern.search("I wrote the tests and all 12 of them pass."):
+                raise ConfigError(f"[providers.{name}] {key} matches ordinary text; name the words the program prints")
 
     accounts: dict[str, Account] = {}
     for name, table in raw.get("accounts", {}).items():
@@ -325,7 +355,8 @@ def parse(raw: dict, root: Path) -> Config:
         if unknown:
             raise ConfigError(f"[rules.{name}]: unknown key {', '.join(sorted(unknown))}")
         rules[name].update(table)
-    rules["protected_paths"]["paths"] = clean_patterns(rules["protected_paths"]["paths"], "[rules.protected_paths].paths")
+    for name in ("protected_paths", "generated_files"):
+        rules[name]["paths"] = clean_patterns(rules[name]["paths"], f"[rules.{name}].paths")
 
     notify = _build(Notify, None, raw.get("notify", {}), "[notify]")
     run = _build(Run, None, raw.get("run", {}), "[run]")
@@ -333,6 +364,8 @@ def parse(raw: dict, root: Path) -> Config:
         raise ConfigError("[run].unknown_touches must be 'parallel' or 'serial'")
     if run.parallel < 1:
         raise ConfigError("[run].parallel must be at least 1")
+    if run.limit_pause_minutes < 1:
+        raise ConfigError("[run].limit_pause_minutes must be at least 1")
     if run.escalate_to and run.escalate_to not in roles:
         raise ConfigError(f"[run].escalate_to {run.escalate_to!r} is not a role")
     return Config(root, project.get("store", "bd"), roles, providers, accounts, checks, watches, rules, custom, notify, run)
@@ -426,6 +459,7 @@ parallel = 3
 timeout_minutes = 45
 base = "{base}"
 escalate_to = "lead"         # hears about items the agents could not finish
+# agents_run_checks = true   # a builder may run the check of its item itself; read docs/agents.md first
 
 # --- rules ----------------------------------------------------------------------------------------------------------
 # All built-in rules are on. Switch one off, or change its numbers:

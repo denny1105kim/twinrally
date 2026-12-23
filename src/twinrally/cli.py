@@ -128,9 +128,9 @@ def build() -> argparse.ArgumentParser:
 
     verb("brief", "everything a new session, account or model needs to go on")
     p = verb("account", "logins: list them, log in, or switch while the work goes on")
-    p.add_argument("action", nargs="?", choices=["list", "login", "use", "resume"], default="list")
+    p.add_argument("action", nargs="?", choices=["list", "login", "use", "resume", "reset"], default="list")
     p.add_argument("name", nargs="?", default="", help="an account from twinrally.toml, or a provider for its normal login")
-    p.add_argument("--for", dest="for_role", default="", metavar="ROLE", help="with use: only for this role")
+    p.add_argument("--for", dest="for_role", default="", metavar="ROLE", help="with use or reset: only for this role")
     verb("inbox", "what changed for your role since you last asked")
     verb("notify", "send due lines to the roles")
     p = verb("watch", "run the inspector's scheduled checks that are due")
@@ -213,6 +213,12 @@ def account(ledger: Ledger, args) -> int:
         if args.json:
             return emit(args, rows)
         return emit(args, [f"{r['name']:14} {r['provider']:8} {', '.join(r['used_by']) or '-':24} {r['state']}" for r in rows])
+    if args.action == "reset":
+        if args.name:
+            raise TwinrallyError(
+                "`account reset` takes no name: it forgets every choice of `account use`, or one with --for ROLE"
+            )
+        return emit(args, accounts.reset(args.for_role))
     if not args.name:
         raise TwinrallyError(f"which one? `twinrally account {args.action} NAME`; `twinrally account` lists them")
     if args.action == "login":

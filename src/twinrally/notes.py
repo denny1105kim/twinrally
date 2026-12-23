@@ -142,6 +142,8 @@ def short_view(notes: list[Note], last: int = 10) -> View:
         note for note in machine if read_marker(note.text)[0] not in ("started", "freed", "long-pause", "answered", "asked")
     ]
     chosen |= {note.id for note in telling[-3:]}
+    # Why the last attempt did not count stays in sight, however many breaks came after it.
+    chosen |= {note.id for note in [n for n in machine if read_marker(n.text)[0] == "run-failed"][-1:]}
     shown = [note for note in notes if note.id in chosen]
     return View(shown, len(notes) - len(shown), sum(note.id not in chosen for note in machine))
 

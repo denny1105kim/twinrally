@@ -283,7 +283,17 @@ class Ledger:
         self.rules.owner_only("close", item, role)
         if item.status == AWAITING and self.finished_commit(item, "ready-to-land"):
             raise Conflict(f"{item_id} has finished work that is not merged yet; `twinrally land` merges and closes it")
-        self.rules.closing_text(item, role, reason)
+        if item.status == AWAITING and self.finished_commit(item, "ready-to-inspect"):
+            raise Conflict(
+                f"{item_id} has finished work that waits for its inspector; `twinrally inspect {item_id} approve` or "
+                "`reject` decides"
+            )
+        if item.asked_for:
+            # The reason is the answer, and an answer may be one word. The rule about proof is for work.
+            if not reason.strip():
+                raise TwinrallyError("the reason a question is closed with is its answer; it cannot be empty")
+        else:
+            self.rules.closing_text(item, role, reason)
         self.rules.custom("close", item, role, reason=reason)
         check = self.check_for(item)
         if check and self.config.rule("proof_on_close"):
@@ -328,8 +338,11 @@ class Ledger:
 
     # -- one role asks another ------------------------------------------------------------------------------------
 
-    def ask(self, item_id: str, role: str, to: str, question: str) -> Item:
-        """Park an item behind a question to another role. The answer brings it back by itself."""
+    def ask(self, item_id: str, role: str, to: str, question: str, mid_run: bool = False) -> Item:
+        """Park an item behind a question to another role. The answer brings it back by itself.
+
+        `mid_run`: an agent asks in the middle of its work, so the next run goes on from the files it has written.
+        """
         item = self.store.get(item_id)
         self.rules.owner_only("ask", item, role)
         if item.status not in (OPEN, IN_PROGRESS):
@@ -346,7 +359,8 @@ class Ledger:
         body = f"{question}\n\nAbout {item.id}: {item.title}\n\nThe reason you close this item with is the answer."
         meta = {"twinrally_asked_for": item.id}
         asked = self.store.create(title, body, item.priority, ["question", f"owner:{to}"], meta, actor)
-        self._machine_note(item, "asked", question, self._writer(item, role), id=asked.id, role=to)
+        go_on = "1" if mid_run else ""
+        self._machine_note(item, "asked", question, self._writer(item, role), id=asked.id, role=to, resume=go_on)
         if item.assignee:
             self.store.release(item.id, item.assignee)
         self.store.set_status(item.id, BLOCKED, actor)
@@ -354,6 +368,10 @@ class Ledger:
 
     def _answered(self, item_id: str) -> bool:
         """Put the answers into the waiting item and free it once every question is closed. Safe to repeat."""
+        with file_lock(self.config.state_dir / "locks" / f"answers-{item_id}"):  # two questions may close at once
+            return self._hand_over(item_id)
+
+    def _hand_over(self, item_id: str) -> bool:
         item = self.store.get(item_id)
         if item.status != BLOCKED:
             return False
@@ -394,6 +412,11 @@ class Ledger:
         self.rules.owner_only("await", item, role)
         if item.status not in (OPEN, IN_PROGRESS, AWAITING):
             raise Conflict(f"{item_id} is {item.status}")
+        if item.status == AWAITING and (
+            self.finished_commit(item, "ready-to-land") or self.finished_commit(item, "ready-to-inspect")
+        ):
+            # Or a dated read would close work that nobody inspected and nothing merged.
+            raise Conflict(f"{item_id} has finished work that waits to be inspected or merged; that comes first")
         if read <= self.clock():
             raise TwinrallyError(f"{iso(read)} has passed; read the result now and close the item")
         if check and check not in self.config.checks:

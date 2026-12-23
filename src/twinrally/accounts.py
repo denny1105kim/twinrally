@@ -16,6 +16,7 @@ import datetime as dt
 import json
 import os
 import re
+import shutil
 import subprocess
 import tempfile
 from dataclasses import dataclass
@@ -103,24 +104,52 @@ class Accounts:
         until = parse_time(state["paused"].get(seat.key, {}).get("until"))
         return until if until and until > self.clock() else None
 
+    def _missing(self, seat: Seat) -> str:
+        """What keeps this login from being used at all, whatever the clock says. Empty if nothing does."""
+        program = seat.provider.command[0]
+        if not (shutil.which(program) or (self.config.root / program).is_file()):
+            return f"`{program}` is not installed"
+        if seat.account and not Path(seat.account.home).expanduser().is_dir():
+            return f"it has no login yet (`twinrally account login {seat.key}`)"
+        return ""
+
     def seat(self, role: Role) -> Seat | None:
-        """The first login in line that is not on a break. Read fresh every time, so a switch counts from the next start on."""
+        """The first login in line that can be used now. Read fresh every time, so a switch counts from the next start on."""
         state = self._read()
-        return next((seat for seat in self.line(role, state) if not self._paused_until(seat, state)), None)
+        line = self.line(role, state)
+        return next((seat for seat in line if not self._paused_until(seat, state) and not self._missing(seat)), None)
 
     def why(self, role: Role) -> str:
         """Why a role has no login right now, and what helps. Empty if it has one."""
         state = self._read()
-        seats = self.line(role, state)
-        if not seats or any(not self._paused_until(seat, state) for seat in seats):
+        reasons, soonest = [], None
+        for seat in self.line(role, state):
+            until, missing = self._paused_until(seat, state), self._missing(seat)
+            if not until and not missing:
+                return ""
+            reasons.append(f"{seat}: {missing or state['paused'][seat.key]['why']}")
+            if until and not missing:
+                soonest = min(soonest or until, until)
+        if not reasons:
             return ""
-        soonest = min(self._paused_until(seat, state) for seat in seats)
-        reasons = "; ".join(f"{seat}: {state['paused'][seat.key]['why']}" for seat in seats)
-        return f"{reasons}. Goes on at {iso(soonest)}, or at once after `twinrally account use NAME`"
+        goes_on = f"Goes on at {iso(soonest)}, or" if soonest else "Goes on when that is put right, or"
+        return f"{'; '.join(reasons)}. {goes_on} at once after `twinrally account use NAME`"
+
+    def stands_in(self, role: Role) -> str:
+        """Empty while a role runs on its first login. Otherwise who steps in, and why those in front of it are passed over."""
+        state = self._read()
+        passed: list[str] = []
+        for seat in self.line(role, state):
+            until = self._paused_until(seat, state)
+            reason = self._missing(seat) or (state["paused"][seat.key]["why"] if until else "")
+            if not reason:
+                return f"{seat} steps in. {'; '.join(passed)}" if passed else ""
+            passed.append(f"{seat}: {reason}")
+        return ""
 
     # -- trouble ----------------------------------------------------------------------------------------------------
 
-    def trouble(self, seat: Seat, log: Path, begin: int) -> str:
+    def trouble(self, seat: Seat, log: Path, begin: int, item: str = "", role: str = "") -> str:
         """Did this run end because of the login? Then give the login a break and say so. Looks only at the end of the output."""
         with log.open("rb") as file:
             file.seek(max(begin, file.seek(0, os.SEEK_END) - LOOK_AT))
@@ -128,17 +157,36 @@ class Accounts:
         if re.search(seat.provider.limit_pattern, text, re.I):
             why = "its usage limit is reached"
         elif re.search(seat.provider.login_pattern, text, re.I):
-            why = f"it is not logged in (`twinrally account login {seat.key}`)"
+            why = f"its login is missing or has expired (`twinrally account login {seat.key}`)"
         else:
             return ""
-        until = self.clock() + dt.timedelta(minutes=self.config.run.limit_pause_minutes)
-        self._change(lambda state: state["paused"].update({seat.key: {"until": iso(until), "why": why}}))
+        state = self._read()
+        last = state["paused"].get(seat.key, {})
+        if item and last.get("by") == item and state.get("worked", {}).get(f"{seat.key}:{role}", "") > last.get("at", "~"):
+            # Since this item last sent the login on a break, the login has worked for the same role. So it is the item
+            # that makes the program say these words: an ordinary failure, and no break for everybody else.
+            return ""
+        at = self.clock()
+        until = at + dt.timedelta(minutes=self.config.run.limit_pause_minutes)
+        record = {"until": iso(until), "why": why, "by": item, "at": iso(at)}
+        self._change(lambda state: state["paused"].update({seat.key: record}))
         return f"{seat}: {why}. The work so far is kept, and the next run goes on from it"
+
+    def blamed(self) -> set[str]:
+        """The items that last sent a login on a break. They start behind the others, so that it shows whether the login
+        works again before the same item can send it on the next break."""
+        return {record.get("by", "") for record in self._read()["paused"].values()} - {""}
+
+    def worked(self, seat: Seat, role: str) -> None:
+        """Remember that the login just worked for this role. Kept only where it tells something: after a break."""
+        if seat.key in self._read()["paused"]:
+            self._change(lambda state: state.setdefault("worked", {}).update({f"{seat.key}:{role}": iso(self.clock())}))
 
     # -- commands ---------------------------------------------------------------------------------------------------
 
     def use(self, name: str, role: str = "") -> str:
         seat = self._seat_of(name)
+        roles = list(self.config.roles.values())
         if role:
             target = self.config.role(role)
             if not target.provider:
@@ -146,17 +194,37 @@ class Accounts:
             key, who = f"role:{role}", role
         else:
             key, who = f"provider:{seat.provider.name}", f"every role that runs on {seat.provider.name}"
-            if not any(r.provider == seat.provider.name for r in self.config.roles.values()):
+            # A maker that only stands in for another one has a login to switch as well.
+            makers = {r.provider for r in roles} | {self._seat_of(f).provider.name for r in roles for f in r.fallback}
+            if seat.provider.name not in makers:
                 raise TwinrallyError(f"no role runs on {seat.provider.name}; name one with --for ROLE")
         if seat.account and not Path(seat.account.home).expanduser().is_dir():
             raise TwinrallyError(f"{name} has no login yet; run `twinrally account login {name}` first")
+        own: list[str] = []
 
         def change(state: dict) -> None:
             state["use"][key] = name
             state["paused"].pop(seat.key, None)
+            if not role:
+                own.extend(r.name for r in roles if r.provider == seat.provider.name and f"role:{r.name}" in state["use"])
 
         self._change(change)
-        return f"{who}: {seat}, from the next start on. Agents that run now finish with their old login"
+        kept = f". {', '.join(own)} keeps its own choice; `twinrally account reset --for ROLE` ends that" if own else ""
+        return f"{who}: {seat}, from the next start on. Agents that run now finish with their old login{kept}"
+
+    def reset(self, role: str = "") -> str:
+        """Forget what `use` chose, for one role or for all. The logins named in the settings count again."""
+        if role:
+            self.config.role(role)
+
+        def change(state: dict) -> None:
+            if role:
+                state["use"].pop(f"role:{role}", None)
+            else:
+                state["use"].clear()
+
+        self._change(change)
+        return f"{role or 'every role'}: the login from twinrally.toml again, from the next start on"
 
     def resume(self, name: str) -> str:
         seat = self._seat_of(name)
@@ -180,14 +248,17 @@ class Accounts:
 
     def rows(self) -> list[dict]:
         state = self._read()
-        names = [*self.config.accounts, *dict.fromkeys(r.provider for r in self.config.roles.values() if r.provider)]
+        roles = [role for role in self.config.roles.values() if role.provider]
+        makers = [name for role in roles for name in (role.provider, *role.fallback) if name in self.config.providers]
         rows = []
-        for name in names:
+        for name in [*self.config.accounts, *dict.fromkeys(makers)]:
             seat = self._seat_of(name)
-            until = self._paused_until(seat, state)
-            there = not seat.account or Path(seat.account.home).expanduser().is_dir()
-            used = [r.name for r in self.config.roles.values() if (now := self.seat(r)) and now.key == seat.key]
-            text = "ready" if there else f"no login yet: twinrally account login {name}"
+            until, missing = self._paused_until(seat, state), self._missing(seat)
+            used = [r.name for r in roles if (now := self.seat(r)) and now.key == seat.key]
+            text = "ready"
+            if missing:
+                there = not seat.account or Path(seat.account.home).expanduser().is_dir()
+                text = missing if there else f"no login yet: twinrally account login {name}"
             if until:
                 text = f"on a break until {iso(until)}: {state['paused'][seat.key]['why']}"
             rows.append({"name": name, "provider": seat.provider.name, "used_by": used, "state": text})
